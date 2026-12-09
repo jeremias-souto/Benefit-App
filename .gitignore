@@ -40,4 +40,9 @@ example
 
 # generated native folders
 /ios
-/android
+# Versionamos android/ excepto cachés y binarios compilados
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/app/.cxx/
+/android/local.properties

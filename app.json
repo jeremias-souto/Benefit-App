@@ -8,7 +8,10 @@
     "scheme": "benefitapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Benefit necesita acceso a la cámara frontal para contar tus repeticiones localmente. El video nunca se graba ni se envía a servidores."
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -17,7 +20,11 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "package": "com.anonymous.benefitapp"
     },
     "web": {
       "output": "server",
@@ -31,6 +38,12 @@
           "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      [
+        "react-native-vision-camera",
+        {
+          "cameraPermissionText": "Benefit necesita acceso a la cámara frontal para contar tus repeticiones localmente. El video nunca se graba ni se envía a servidores."
         }
       ]
     ],
