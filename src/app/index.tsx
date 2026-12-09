@@ -1,98 +1,79 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import {
+  Delegate,
+  MediapipeCamera,
+  RunningMode,
+  usePoseDetection,
+} from "react-native-mediapipe";
+import { useCameraPermission } from "react-native-vision-camera";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+const POSE_MODEL = "pose_landmarker_lite.task";
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
+export default function PoseSmokeTestScreen() {
+  const { hasPermission, requestPermission } = useCameraPermission();
+  const [noseCoords, setNoseCoords] = useState<string>("Sin detección aún");
+  const [cameraPosition, setCameraPosition] = useState<"front" | "back">("front");
+
+  const poseDetection = usePoseDetection(
+    {
+      onResults: (result) => {
+        const nose = result.results[0]?.landmarks[0]?.[0];
+        if (nose) {
+          setNoseCoords(`X: ${nose.x.toFixed(2)} | Y: ${nose.y.toFixed(2)}`);
+        }
+      },
+      onError: (error) => {
+        console.error("MediaPipe Error:", error);
+      },
+    },
+    RunningMode.LIVE_STREAM,
+    POSE_MODEL,
+    {
+      delegate: Delegate.CPU, // En Samsung M12 (Exynos 850) CPU suele ser más estable que GPU
+      numPoses: 1,
+      minPoseDetectionConfidence: 0.5,
+      minPosePresenceConfidence: 0.5,
+      minTrackingConfidence: 0.5,
+    }
+  );
+
+  if (!hasPermission) {
     return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
+      <View style={styles.center}>
+        <Text style={styles.text} onPress={requestPermission}>
+          Tocar aquí para dar permiso de cámara
+        </Text>
+      </View>
     );
   }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+    <View style={styles.container}>
+      <MediapipeCamera
+        style={StyleSheet.absoluteFill}
+        solution={poseDetection}
+        activeCamera={cameraPosition}
+        resizeMode="cover"
+      />
+      <View style={styles.overlay}>
+        <Text style={styles.badge}>Nariz: {noseCoords}</Text>
+        <Text
+          style={styles.button}
+          onPress={() => setCameraPosition((prev) => (prev === "front" ? "back" : "front"))}
+        >
+          Cambiar cámara ({cameraPosition})
+        </Text>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  container: { flex: 1, backgroundColor: "#000" },
+  center: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#111" },
+  overlay: { position: "absolute", bottom: 40, left: 20, right: 20, gap: 10 },
+  badge: { backgroundColor: "rgba(0,0,0,0.75)", color: "#4ade80", padding: 12, borderRadius: 8, fontSize: 16, fontWeight: "bold", textAlign: "center" },
+  button: { backgroundColor: "#2563eb", color: "#fff", padding: 12, borderRadius: 8, fontSize: 15, fontWeight: "600", textAlign: "center" },
+  text: { color: "#fff", fontSize: 16, padding: 16, backgroundColor: "#2563eb", borderRadius: 8 },
 });
