@@ -37,6 +37,17 @@ export class MotorRepeticiones {
   }
 
   public procesar(landmarks: Landmark3D[]): { repeticiones: number; completado: boolean } {
+    
+    const [a, b, c] = this.config.articulaciones;
+    const angulo = calcularAngulo3D(landmarks[a], landmarks[b], landmarks[c]);
+
+    if (!this.enFaseEsfuerzo && angulo <= this.config.anguloActivo) {
+      this.enFaseEsfuerzo = true;
+    } else if (this.enFaseEsfuerzo && angulo >= this.config.anguloReposo) {
+      this.enFaseEsfuerzo = false;
+      this.repeticiones++;
+    }
+    
     return {
       repeticiones: this.repeticiones,
       completado: this.repeticiones >= this.config.niveles['FACIL'],

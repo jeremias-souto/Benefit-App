@@ -39,4 +39,15 @@ describe("MotorRepeticiones", () => {
     expect(estadoAbajo.repeticiones).toBe(0);
     expect(estadoAbajo.completado).toBe(false);
   });
+
+  it("cuenta 1 repetición al completar el ciclo reposo, activo, reposo", () => {
+    const motor = new MotorRepeticiones(CATALOGO_EJERCICIOS.SENTADILLA);
+
+    motor.procesar(crearFrameConAngulo(170, 24, 26, 28)); // Reposo
+    motor.procesar(crearFrameConAngulo(90, 24, 26, 28));  // Fase activa
+    const estadoFinal = motor.procesar(crearFrameConAngulo(165, 24, 26, 28)); // Vuelve a reposo (>= 160°)
+
+    expect(estadoFinal.repeticiones).toBe(1);
+    expect(estadoFinal.completado).toBe(false);
+  });
 });
