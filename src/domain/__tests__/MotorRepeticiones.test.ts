@@ -29,4 +29,14 @@ describe("MotorRepeticiones", () => {
     expect(estado.repeticiones).toBe(0);
     expect(estado.completado).toBe(false);
   });
+
+  it("no cuenta repetición si baja a fase activa pero no vuelve a reposo", () => {
+    const motor = new MotorRepeticiones(CATALOGO_EJERCICIOS.SENTADILLA);
+
+    motor.procesar(crearFrameConAngulo(170, 24, 26, 28)); // Parado
+    const estadoAbajo = motor.procesar(crearFrameConAngulo(90, 24, 26, 28)); // Agachado (<= 95°)
+
+    expect(estadoAbajo.repeticiones).toBe(0);
+    expect(estadoAbajo.completado).toBe(false);
+  });
 });
