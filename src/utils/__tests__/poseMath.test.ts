@@ -17,4 +17,14 @@ describe("calcularAngulo3D", () => {
 
     expect(calcularAngulo3D(a, b, c)).toBeCloseTo(180);
   });
+
+  it("devuelve 0° cuando los segmentos se superponen sin producir NaN", () => {
+    const a: Landmark3D = { x: 0, y: 1, z: 0 };
+    const b: Landmark3D = { x: 0, y: 0, z: 0 };
+    const c: Landmark3D = { x: 0, y: 1, z: 0 };
+
+    const angulo = calcularAngulo3D(a, b, c);
+    expect(angulo).not.toBeNaN();
+    expect(angulo).toBeCloseTo(0);
+  });
 });
