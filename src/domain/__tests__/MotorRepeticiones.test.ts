@@ -84,4 +84,21 @@ describe("MotorRepeticiones", () => {
     expect(estado.repeticiones).toBe(2);
     expect(estado.completado).toBe(true);
   });
+
+  it("resetea el contador y la fase de esfuerzo al reiniciar", () => {
+    const motor = new MotorRepeticiones(CATALOGO_EJERCICIOS.SENTADILLA);
+
+    // Hace 1 repetición y queda agachado a mitad de la segunda
+    motor.procesar(crearFrameConAngulo(170, 24, 26, 28));
+    motor.procesar(crearFrameConAngulo(90, 24, 26, 28));
+    motor.procesar(crearFrameConAngulo(165, 24, 26, 28));
+    motor.procesar(crearFrameConAngulo(90, 24, 26, 28));
+
+    motor.reiniciar();
+
+    // Al pararse después de reiniciar no debe contar la repetición interrumpida
+    const estado = motor.procesar(crearFrameConAngulo(165, 24, 26, 28));
+    expect(estado.repeticiones).toBe(0);
+    expect(estado.completado).toBe(false);
+  });
 });
