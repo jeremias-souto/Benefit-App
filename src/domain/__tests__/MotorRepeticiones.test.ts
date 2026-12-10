@@ -50,4 +50,15 @@ describe("MotorRepeticiones", () => {
     expect(estadoFinal.repeticiones).toBe(1);
     expect(estadoFinal.completado).toBe(false);
   });
+
+  it("ignora el frame si alguna articulación tiene visibilidad menor a 0.5", () => {
+    const motor = new MotorRepeticiones(CATALOGO_EJERCICIOS.SENTADILLA);
+
+    motor.procesar(crearFrameConAngulo(170, 24, 26, 28, 0.9));
+    motor.procesar(crearFrameConAngulo(90, 24, 26, 28, 0.3)); // Punto tapado / fuera de cuadro
+    const estado = motor.procesar(crearFrameConAngulo(165, 24, 26, 28, 0.9));
+
+    expect(estado.repeticiones).toBe(0);
+    expect(estado.completado).toBe(false);
+  });
 });
