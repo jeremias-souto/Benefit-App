@@ -1,0 +1,32 @@
+import { describe, it, expect } from "@jest/globals";
+import { MotorRepeticiones, CATALOGO_EJERCICIOS } from "../MotorRepeticiones";
+import { Landmark3D } from "../../utils/poseMath";
+
+// Helper de test: genera 33 landmarks donde los índices [p1, p2, p3] forman `anguloGrados`
+function crearFrameConAngulo(anguloGrados: number, p1: number, p2: number, p3: number, visibility = 0.9): Landmark3D[] {
+  const puntos: Landmark3D[] = Array.from({ length: 33 }, () => ({
+    x: 0,
+    y: 0,
+    z: 0,
+    visibility,
+  }));
+
+  const rad = (anguloGrados * Math.PI) / 180;
+  // Vértice en (0, 0, 0), un extremo en (1, 0, 0)
+  puntos[p1] = { x: 1, y: 0, z: 0, visibility };
+  puntos[p2] = { x: 0, y: 0, z: 0, visibility };
+  // El otro extremo rotado `anguloGrados` en el plano XY
+  puntos[p3] = { x: Math.cos(rad), y: Math.sin(rad), z: 0, visibility };
+
+  return puntos;
+}
+
+describe("MotorRepeticiones", () => {
+  it("inicia en 0 repeticiones y sin completar", () => {
+    const motor = new MotorRepeticiones(CATALOGO_EJERCICIOS.SENTADILLA);
+    const estado = motor.procesar(crearFrameConAngulo(170, 24, 26, 28));
+
+    expect(estado.repeticiones).toBe(0);
+    expect(estado.completado).toBe(false);
+  });
+});
