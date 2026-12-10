@@ -27,4 +27,12 @@ describe("calcularAngulo3D", () => {
     expect(angulo).not.toBeNaN();
     expect(angulo).toBeCloseTo(0);
   });
+
+  it("considera la profundidad Z en el cálculo 3D", () => {
+    const a: Landmark3D = { x: 0, y: 0, z: 1 };
+    const b: Landmark3D = { x: 0, y: 0, z: 0 };
+    const c: Landmark3D = { x: 1, y: 0, z: 0 };
+
+    expect(calcularAngulo3D(a, b, c)).toBeCloseTo(90);
+  });
 });
