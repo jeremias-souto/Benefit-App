@@ -61,4 +61,27 @@ describe("MotorRepeticiones", () => {
     expect(estado.repeticiones).toBe(0);
     expect(estado.completado).toBe(false);
   });
+
+  it("marca completado = true al alcanzar el objetivo de la serie", () => {
+    const motor = new MotorRepeticiones({
+      articulaciones: [24, 26, 28],
+      anguloActivo: 95,
+      anguloReposo: 160,
+      niveles: {
+        FACIL: 2,
+      }
+    });
+
+    // Repetición 1
+    motor.procesar(crearFrameConAngulo(170, 24, 26, 28, 0.9));
+    motor.procesar(crearFrameConAngulo(90, 24, 26, 28, 0.9));
+    motor.procesar(crearFrameConAngulo(165, 24, 26, 28, 0.9));
+
+    // Repetición 2
+    motor.procesar(crearFrameConAngulo(88, 24, 26, 28, 0.9));
+    const estado = motor.procesar(crearFrameConAngulo(170, 24, 26, 28, 0.9));
+
+    expect(estado.repeticiones).toBe(2);
+    expect(estado.completado).toBe(true);
+  });
 });
