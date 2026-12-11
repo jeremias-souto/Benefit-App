@@ -15,7 +15,7 @@ export const CATALOGO_EJERCICIOS = {
     anguloActivo: 95,
     anguloReposo: 160,
     niveles: {
-      FACIL: 10,
+      FACIL: 6,
     },
   },
 } as const satisfies Record<string, Ejercicio>;
